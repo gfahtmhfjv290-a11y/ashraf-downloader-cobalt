@@ -31,5 +31,4 @@ RUN apk add --no-cache git && \
 USER node
 
 EXPOSE 9000
-CMD [ "node", "src/cobalt" ]
-
+CMD [ "sh", "-c", "export API_PORT=${PORT:-9000}; export API_LISTEN_ADDRESS=0.0.0.0; exec node src/cobalt" ]
