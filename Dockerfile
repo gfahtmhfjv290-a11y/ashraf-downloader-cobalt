@@ -7,17 +7,7 @@ WORKDIR /app
 COPY . /app
 
 RUN corepack enable
-RUN apk add --no-cache python3 alpine-sdk git
-
-# Create Git metadata if the host omits .git
-RUN if [ ! -d /app/.git ]; then \
-    git -C /app init -b main && \
-    git -C /app config user.name "ASHRAF DOWNLOADER" && \
-    git -C /app config user.email "ashraf-downloader@users.noreply.github.com" && \
-    git -C /app remote add origin https://github.com/gfahtmhfjv290-a11y/ashraf-downloader-cobalt.git && \
-    git -C /app add -A && \
-    git -C /app commit -m "Build snapshot"; \
-    fi
+RUN apk add --no-cache python3 alpine-sdk
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --prod --frozen-lockfile
@@ -28,9 +18,18 @@ FROM base AS api
 WORKDIR /app
 
 COPY --from=build --chown=node:node /prod/api /app
-COPY --from=build --chown=node:node /app/.git /app/.git
+
+# Create Git metadata inside the final image
+RUN apk add --no-cache git && \
+    git init -b main /app && \
+    git -C /app config user.name "ASHRAF DOWNLOADER" && \
+    git -C /app config user.email "ashraf-downloader@users.noreply.github.com" && \
+    git -C /app remote add origin https://github.com/gfahtmhfjv290-a11y/ashraf-downloader-cobalt.git && \
+    git -C /app add -A && \
+    git -C /app commit -m "Build snapshot"
 
 USER node
 
 EXPOSE 9000
 CMD [ "node", "src/cobalt" ]
+
