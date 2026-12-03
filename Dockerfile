@@ -7,7 +7,17 @@ WORKDIR /app
 COPY . /app
 
 RUN corepack enable
-RUN apk add --no-cache python3 alpine-sdk
+RUN apk add --no-cache python3 alpine-sdk git
+
+# Create Git metadata if the host omits .git
+RUN if [ ! -d /app/.git ]; then \
+    git -C /app init -b main && \
+    git -C /app config user.name "ASHRAF DOWNLOADER" && \
+    git -C /app config user.email "ashraf-downloader@users.noreply.github.com" && \
+    git -C /app remote add origin https://github.com/gfahtmhfjv290-a11y/ashraf-downloader-cobalt.git && \
+    git -C /app add -A && \
+    git -C /app commit -m "Build snapshot"; \
+    fi
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
     pnpm install --prod --frozen-lockfile
